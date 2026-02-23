@@ -1,0 +1,134 @@
+# Smart Order Router Configuration
+# ================================
+
+# Environment Configuration
+environment:
+  total_quantity: 10000
+  side: "buy"
+  max_steps: 100
+  time_horizon: 3600.0  # seconds
+  
+  # Action space
+  action_type: "discrete"  # or "continuous"
+  n_discrete_actions: 11
+  
+  # Observation
+  n_book_levels: 5
+  lookback_window: 10
+  
+  # Reward shaping
+  reward_type: "pnl"  # pnl, is, or hybrid
+  impact_penalty: 1.0
+  inventory_penalty: 0.1
+  time_penalty: 0.01
+  
+  # Market simulation
+  use_replay: false
+  volatility: 0.02
+  
+  # Normalization
+  normalize_obs: true
+  price_scale: 100.0
+  volume_scale: 10000.0
+
+# DQN Agent Configuration
+dqn:
+  hidden_sizes: [256, 256, 128]
+  activation: "relu"
+  
+  # Training
+  learning_rate: 0.0001
+  gamma: 0.99
+  tau: 0.005
+  
+  # Exploration
+  epsilon_start: 1.0
+  epsilon_end: 0.01
+  epsilon_decay: 0.995
+  
+  # Replay buffer
+  buffer_size: 100000
+  batch_size: 64
+  min_buffer_size: 1000
+  
+  # Training frequency
+  train_freq: 4
+  target_update_freq: 1000
+  
+  # Gradient clipping
+  max_grad_norm: 10.0
+
+# PPO Agent Configuration
+ppo:
+  hidden_sizes: [256, 256]
+  activation: "tanh"
+  
+  # PPO hyperparameters
+  learning_rate: 0.0003
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_epsilon: 0.2
+  
+  # Loss coefficients
+  value_coef: 0.5
+  entropy_coef: 0.01
+  
+  # Training
+  n_steps: 2048
+  n_epochs: 10
+  batch_size: 64
+  max_grad_norm: 0.5
+
+# Training Configuration
+training:
+  n_episodes: 1000
+  max_steps: 100
+  eval_freq: 50
+  save_freq: 100
+  
+  # Paths
+  save_dir: "models/"
+  log_dir: "logs/"
+
+# Evaluation Configuration
+evaluation:
+  n_episodes: 100
+  seeds: [42, 123, 456, 789, 1000]
+  
+  # Baselines
+  include_twap: true
+  include_vwap: true
+  include_random: true
+
+# Backtesting Configuration
+backtesting:
+  order_sizes: [1000, 5000, 10000]
+  n_simulations: 10
+  execution_window_seconds: 3600.0
+  strategies: ["TWAP", "VWAP"]
+
+# Market Impact Model
+impact_model:
+  type: "almgren_chriss"  # or "linear", "sqrt"
+  gamma: 0.1  # permanent impact coefficient
+  eta: 0.1    # temporary impact coefficient
+
+# Fee Schedule (in basis points)
+fees:
+  maker_fee_bps: -0.2  # rebate
+  taker_fee_bps: 0.3
+  per_share_fee: 0.0
+
+# Data Configuration
+data:
+  data_dir: "data/"
+  synthetic:
+    initial_mid_price: 100.0
+    tick_size: 0.01
+    avg_spread_ticks: 3
+    volatility: 0.0002
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
